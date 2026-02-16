@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+
+<!-- ✅ MOBILE VIEWPORT -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<title>Happy New Year 2026 – GVO</title>
+
+<!-- FONTS -->
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:#000;
+  overflow:hidden;
+  font-family:'Montserrat',sans-serif;
+}
+
+/* ===== BACKGROUND ===== */
+.background{
+  position:fixed;inset:0;z-index:-2;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(0,150,255,.22), transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(255,0,150,.22), transparent 40%),
+    radial-gradient(circle at 50% 50%, rgba(0,255,255,.18), transparent 60%);
+  animation:bgMove 18s alternate infinite ease-in-out;
+}
+@keyframes bgMove{to{transform:scale(1.12)}}
+
+/* ===== TEXT ===== */
+.centerText{
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%) scale(.85);
+  opacity:0;
+  color:#fff;
+  font-weight:800;
+  text-align:center;
+  transition:all .8s ease;
+}
+
+.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.hide{opacity:0;transform:translate(-50%,-50%) scale(1.25)}
+
+#countdown{
+  font-size:clamp(60px,18vw,120px);
+}
+
+#hny,#year,#gvo{
+  font-family:'Cinzel',serif;
+  letter-spacing:clamp(4px,1.5vw,10px);
+}
+
+#hny{
+  font-size:clamp(32px,8vw,72px);
+}
+
+#year{
+  font-size:clamp(70px,22vw,150px);
+}
+
+#gvo{
+  font-size:clamp(60px,16vw,120px);
+  text-shadow:0 0 25px #00f7ff,0 0 60px rgba(0,247,255,.55);
+}
+
+.glow{
+  animation:glow 1s infinite alternate;
+}
+@keyframes glow{
+  from{text-shadow:0 0 18px #00f7ff}
+  to{text-shadow:0 0 80px #00f7ff}
+}
+
+canvas{position:absolute;inset:0}
+</style>
+</head>
+
+<body>
+<div class="background"></div>
+<canvas id="canvas"></canvas>
+
+<div id="countdown" class="centerText"></div>
+<div id="hny" class="centerText">HAPPY NEW YEAR</div>
+<div id="year" class="centerText">2026</div>
+<div id="gvo" class="centerText">GVO</div>
+
+<script>
+/* ================= DEVICE ================= */
+const isMobile = innerWidth < 768;
+const density = isMobile ? 2 : 1;
+
+/* ================= CANVAS ================= */
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+
+function resize(){
+  const r = window.devicePixelRatio || 1;
+  canvas.width = innerWidth * r;
+  canvas.height = innerHeight * r;
+  canvas.style.width = innerWidth+"px";
+  canvas.style.height = innerHeight+"px";
+  ctx.setTransform(r,0,0,r,0,0);
+}
+resize();
+onresize=resize;
+
+/* ================= STATE ================= */
+let particles=[], rockets=[];
+let showFinal=false, finalAlpha=0, finalScale=0.95;
+
+/* ================= PARTICLE ================= */
+function addParticle(x,y,vx,vy,color,size=2,life=1){
+  particles.push({x,y,vx,vy,color,size,life});
+}
+
+/* ================= ROCKET ================= */
+function launchRocket(){
+  rockets.push({
+    x:Math.random()*innerWidth,
+    y:innerHeight,
+    vx:(Math.random()-.5)*(isMobile?0.6:1),
+    vy:-(isMobile?8:11),
+    explodeY:innerHeight*(0.28+Math.random()*0.12)
+  });
+}
+
+/* ================= LOOP ================= */
+function update(){
+  ctx.fillStyle="rgba(0,0,0,0.25)";
+  ctx.fillRect(0,0,innerWidth,innerHeight);
+
+  rockets.forEach((r,i)=>{
+    r.x+=r.vx; r.y+=r.vy; r.vy+=0.04;
+    ctx.fillStyle="#fff";
+    ctx.beginPath();ctx.arc(r.x,r.y,2,0,Math.PI*2);ctx.fill();
+    if(r.y<=r.explodeY){
+      explodeOutline("HAPPY 2026 ❤️ GVO",isMobile?110:170,"rgba(0,247,255,0.9)");
+      rockets.splice(i,1);
+    }
+  });
+
+  particles.forEach((p,i)=>{
+    p.x+=p.vx; p.y+=p.vy; p.vy+=0.015;
+    p.life-=0.008;
+    ctx.globalAlpha=p.life;
+    ctx.fillStyle=p.color;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+    ctx.fill();
+    if(p.life<=0)particles.splice(i,1);
+  });
+
+  if(showFinal){
+    ctx.save();
+    ctx.globalAlpha=finalAlpha;
+    ctx.translate(innerWidth/2,innerHeight/2);
+    ctx.scale(finalScale,finalScale);
+    ctx.font=`800 ${isMobile?80:150}px Cinzel`;
+    ctx.textAlign="center";
+    ctx.fillStyle="#00f7ff";
+    ctx.shadowColor="#00f7ff";
+    ctx.shadowBlur=40;
+    ctx.fillText("HAPPY 2026 ❤️ GVO",0,0);
+    ctx.restore();
+  }
+
+  ctx.globalAlpha=1;
+  requestAnimationFrame(update);
+}
+update();
+
+/* ================= HEART ================= */
+function heart(x,y,sc,color){
+  for(let t=0;t<Math.PI*2;t+=0.06*density){
+    let hx=16*Math.pow(Math.sin(t),3);
+    let hy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
+    addParticle(
+      x+hx*sc,
+      y+hy*sc,
+      (Math.random()-.5)*1.4,
+      (Math.random()-.5)*1.4,
+      color,
+      2.5
+    );
+  }
+}
+
+/* ================= OUTLINE ================= */
+function getOutline(text,size){
+  const t=document.createElement("canvas"),c=t.getContext("2d");
+  t.width=innerWidth; t.height=innerHeight;
+  c.font="800 "+size+"px Cinzel";
+  c.textAlign="center"; c.textBaseline="middle";
+  c.lineWidth=2; c.strokeStyle="#fff";
+  c.strokeText(text,innerWidth/2,innerHeight/2);
+  const d=c.getImageData(0,0,t.width,t.height).data;
+  let pts=[];
+  for(let y=0;y<t.height;y+=4*density){
+    for(let x=0;x<t.width;x+=4*density){
+      if(d[(y*t.width+x)*4+3]>120) pts.push({x,y});
+    }
+  }
+  return pts;
+}
+
+/* ================= STROKE ================= */
+function strokeDraw(text,size,color){
+  const pts=getOutline(text,size);
+  let i=0, speed=1;
+  function draw(){
+    for(let k=0;k<speed;k++){
+      if(i>=pts.length) return;
+      let p=pts[i];
+      addParticle(p.x,p.y,(Math.random()-.5)*0.2,(Math.random()-.5)*0.2,color,1.2,0.95);
+      i++;
+    }
+    speed+=0.15;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+/* ================= EXPLODE ================= */
+function explodeOutline(text,size,color){
+  strokeDraw(text,size,color);
+  setTimeout(()=>{
+    const pts=getOutline(text,size);
+    pts.forEach(p=>{
+      let a=Math.random()*Math.PI*2;
+      let s=Math.random()*0.8+0.3;
+      addParticle(p.x,p.y,Math.cos(a)*s,Math.sin(a)*s,color,1.3,0.9);
+    });
+    setTimeout(()=>{
+      pts.forEach(p=>{
+        let a=Math.random()*Math.PI*2;
+        let s=Math.random()*2+1;
+        addParticle(p.x,p.y,Math.cos(a)*s,Math.sin(a)*s,color,1.6);
+      });
+      setTimeout(showFinalText,1400);
+    },500);
+  },1200);
+}
+
+/* ================= FINAL ================= */
+function showFinalText(){
+  showFinal=true;
+  finalAlpha=0; finalScale=0.95;
+
+  function fadeIn(){
+    finalAlpha+=0.035;
+    finalScale+=0.004;
+    if(finalAlpha<1){
+      requestAnimationFrame(fadeIn);
+    }else{
+      setTimeout(fadeOut,3000);
+    }
+  }
+  fadeIn();
+}
+
+function fadeOut(){
+  function out(){
+    finalAlpha-=0.02;
+    finalScale+=0.002;
+    if(finalAlpha>0){
+      requestAnimationFrame(out);
+    }else{
+      showFinal=false;
+    }
+  }
+  out();
+}
+
+/* ================= SEQUENCE ================= */
+const countdown=document.getElementById("countdown");
+const hny=document.getElementById("hny");
+const year=document.getElementById("year");
+const gvo=document.getElementById("gvo");
+
+let nums=["3","2","1"],i=0;
+function runCount(){
+  if(i<3){
+    countdown.innerText=nums[i];
+    countdown.classList.add("show");
+    setTimeout(()=>{countdown.classList.remove("show");i++;setTimeout(runCount,400)},900);
+  }else showHNY();
+}
+runCount();
+
+function showHNY(){
+  hny.classList.add("show");
+  setTimeout(()=>{hny.classList.remove("show");showYear()},2500);
+}
+function showYear(){
+  year.classList.add("show","glow");
+  setTimeout(()=>{year.classList.remove("glow");year.classList.add("hide");showGVO()},2500);
+}
+function showGVO(){
+  gvo.classList.add("show","glow");
+  setTimeout(()=>{
+    gvo.classList.remove("glow");gvo.classList.add("hide");
+    explodeOutline("GVO",isMobile?90:140,"rgba(0,247,255,0.95)");
+    setTimeout(showHeart,1300);
+  },2400);
+}
+function showHeart(){
+  heart(innerWidth/2,innerHeight/2,isMobile?6:8,"rgba(255,120,160,0.95)");
+  setTimeout(()=>{
+    for(let i=0;i<5;i++) setTimeout(launchRocket,i*700);
+  },1600);
+}
+</script>
+</body>
+</html>
